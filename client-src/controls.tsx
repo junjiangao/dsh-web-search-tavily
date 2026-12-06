@@ -8,7 +8,7 @@
  * keeps the shell's spacing, hairline dividers, and token palette.
  */
 
-import { Switch, Tag } from '@deepseek-ai/dsh-client-ui-primitives'
+import { Switch, Tag } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { ReactNode } from 'react'
 import { TAVILY_CLASS } from './styles.ts'
 

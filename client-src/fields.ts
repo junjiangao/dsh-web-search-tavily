@@ -14,8 +14,8 @@
  * table and the rationale behind each exclusion.
  */
 
-import type { SettingsFieldSpec, SettingsFieldWrite } from '@deepseek-ai/dsh-client-ui-primitives'
-import { settingsNumberField, settingsTextField } from '@deepseek-ai/dsh-client-ui-primitives'
+import type { SettingsFieldSpec, SettingsFieldWrite } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { settingsNumberField, settingsTextField } from '@deepseek-ai/dsh-client-ui-primitives/client'
 
 /** The control one configuration field renders as. */
 export type TavilyFieldKind = 'text' | 'password' | 'number' | 'boolean' | 'enum' | 'list'

@@ -9,7 +9,7 @@
  * pinned to the version the shell ships.
  */
 
-import type { SettingsFormPathOp, SettingsFormScopeSnapshot } from '@deepseek-ai/dsh-client-ui-primitives'
+import type { SettingsFormPathOp, SettingsFormScopeSnapshot } from '@deepseek-ai/dsh-client-ui-primitives/client'
 
 /** The locale service's share used here. */
 export interface LocaleService {

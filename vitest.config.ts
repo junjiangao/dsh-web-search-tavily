@@ -1,27 +1,28 @@
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitest/config'
 
+const stub = (path: string): string => fileURLToPath(new URL(path, import.meta.url))
+
 export default defineConfig({
   resolve: {
-    alias: {
+    // Array form with exact matches: a string alias is a prefix match, so the
+    // bare package key would rewrite `<package>/client` (the specifier dsh
+    // 0.2.3-alpha.4 recommends) into `<stub>/client`.
+    alias: [
       // The client bundle's runtime imports only exist inside the DSH Web
       // shell's frozen module table; tests resolve them to local stubs with
       // the same surface.
-      '@deepseek-ai/dsh-client-store': fileURLToPath(
-        new URL('./tests/stubs/client-store.ts', import.meta.url),
-      ),
+      { find: /^@deepseek-ai\/dsh-client-store$/u, replacement: stub('./tests/stubs/client-store.ts') },
       // The card module imports react at module scope; controller tests never
-      // render, so a minimal stub stands in. The jsx-runtime entry precedes
-      // `react` because a string alias also matches its subpaths, and the
-      // automatic runtime must not resolve to the react stub.
-      'react/jsx-runtime': fileURLToPath(new URL('./tests/stubs/jsx-runtime.ts', import.meta.url)),
-      'react/jsx-dev-runtime': fileURLToPath(new URL('./tests/stubs/jsx-runtime.ts', import.meta.url)),
-      react: fileURLToPath(new URL('./tests/stubs/react.ts', import.meta.url)),
-      // Real published form model and fields; unrelated UI dependencies are stubbed.
-      '@deepseek-ai/dsh-client-ui-primitives': fileURLToPath(
-        new URL('./tests/stubs/ui-primitives.ts', import.meta.url),
-      ),
-    },
+      // render, so a minimal stub stands in. The runtime entries come first so
+      // neither can fall through to the `react` stub.
+      { find: /^react\/jsx-runtime$/u, replacement: stub('./tests/stubs/jsx-runtime.ts') },
+      { find: /^react\/jsx-dev-runtime$/u, replacement: stub('./tests/stubs/jsx-runtime.ts') },
+      { find: /^react$/u, replacement: stub('./tests/stubs/react.ts') },
+      // Real published form model and fields; unrelated UI dependencies are
+      // stubbed. Both the package root and `/client` name the same module.
+      { find: /^@deepseek-ai\/dsh-client-ui-primitives(?:\/client)?$/u, replacement: stub('./tests/stubs/ui-primitives.ts') },
+    ],
   },
   test: {
     include: ['tests/**/*.spec.ts'],

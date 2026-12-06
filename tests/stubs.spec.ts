@@ -1,13 +1,16 @@
 /**
- * The test double reproduces the one runtime rule a card can trip over without
- * any DOM: React owns `ref`, and a string ref reaches no component.
+ * The test double enforces this repository's own rule for the one prop a card
+ * can trip over without any DOM: the credential reference is never handed to
+ * React as a `ref`.
  *
  * This is a regression gate, not a curiosity. A prop named `ref` on a function
  * component typechecks (the props interface can declare it) and records
- * perfectly in a naive stub, then throws in the browser — React 18 error #290,
- * "Element ref was specified as a string (%s) but no owner was set" — and the
- * shell reports `slot entry crashed` for every slot the card registered, so the
- * settings surface disappears instead of rendering.
+ * perfectly in a naive stub. Under React 18 the string reached no component and
+ * threw error #290, "Element ref was specified as a string (%s) but no owner was
+ * set", which the shell reported as `slot entry crashed` for every slot the card
+ * registered, so the settings surface disappeared instead of rendering. React 19
+ * makes `ref` an ordinary prop and removed that error, so the runtime no longer
+ * catches the mistake; the stub keeps the check on the repository's own terms.
  */
 
 import { describe, expect, it } from 'vitest'
@@ -24,14 +27,14 @@ describe('jsx-runtime stub', () => {
     expect(element.props).toEqual({ className: 'x' })
   })
 
-  it('rejects a string ref the way React does, whichever runtime entry is used', () => {
+  it('rejects a credential reference staged as a ref, whichever runtime entry is used', () => {
     const expected = /Element ref was specified as a string \(TAVILY_API_KEY\)/
     expect(() => jsx(Probe, { label: 'a', ref: 'TAVILY_API_KEY' })).toThrow(expected)
     expect(() => jsxs(Probe, { label: 'a', ref: 'TAVILY_API_KEY' })).toThrow(expected)
     expect(() => jsxDEV(Probe, { label: 'a', ref: 'TAVILY_API_KEY' })).toThrow(expected)
   })
 
-  it('leaves a real ref alone: React owns it, the component never sees it', () => {
+  it('passes a real ref through as an ordinary prop', () => {
     const ref = { current: null }
     const element = jsx(Probe, { label: 'a', ref }) as { props: Record<string, unknown> }
     expect(element.props['ref']).toBe(ref)

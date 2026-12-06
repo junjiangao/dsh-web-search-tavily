@@ -3,19 +3,21 @@
  * real one. The automatic runtime's calls are recorded as plain descriptors so
  * a spec can assert what a card rendered without a DOM.
  *
- * One rule of the real runtime is reproduced rather than recorded: `ref` is
- * React's own attribute, and a **string** ref reaches no component. React 18
- * rejects it with error #290 ("Element ref was specified as a string (%s) but
- * no owner was set"), which surfaces in the shell as `slot entry crashed`
- * instead of a rendered card. A stub that accepted it silently would let a
- * prop named `ref` pass every spec and still break the page, so it throws here.
+ * One rule is enforced rather than recorded: this repository's card never hands
+ * the credential reference to React as a `ref`. React 19 makes `ref` an ordinary
+ * prop and removed string refs, so the runtime no longer rejects the value —
+ * React 18's error #290 ("Element ref was specified as a string (%s) but no
+ * owner was set") is gone with them. The stub keeps the failure loud on this
+ * repository's own terms, because a card that handed the key reference to React
+ * as a ref would still be wrong and nothing else would catch it.
  */
 
 /** Fragment marker, standing in for the runtime's own. */
 export const Fragment = Symbol('Fragment')
 
 /**
- * Record one element, rejecting the string ref React rejects.
+ * Record one element, rejecting the credential reference a card must not stage
+ * as a ref.
  * @param type - the element type.
  * @param props - the element props.
  * @param key - the element key.
@@ -25,12 +27,8 @@ export function jsx(type: unknown, props: unknown, key?: unknown): unknown {
   const ref = (props as { ref?: unknown } | null | undefined)?.ref
   if (typeof ref === 'string') {
     throw new Error(
-      `Element ref was specified as a string (${ref}) but no owner was set.`
-      + ' This could happen for one of the following reasons:'
-      + '\n1. You may be adding a ref to a function component'
-      + '\n2. You may be adding a ref to a component that was not created inside a component\'s render method'
-      + '\n3. You have multiple copies of React loaded'
-      + '\nSee https://reactjs.org/link/refs-must-have-owner for more information.',
+      `Element ref was specified as a string (${ref}):`
+      + ' the card must never pass a credential reference as a React ref.',
     )
   }
   return { type, props, key }

@@ -29,7 +29,7 @@ dsh plugin --profile <name> add /path/to/dsh-web-search-tavily
 
 # 或打包 tarball（无需构建授权）
 pnpm pack
-dsh plugin --profile <name> add ./junjiangao-dsh-web-search-tavily-0.4.6.tgz
+dsh plugin --profile <name> add ./junjiangao-dsh-web-search-tavily-0.4.7.tgz
 ```
 
 构建产物 `lib/` 已提交进仓库，且包内不声明任何生命周期脚本，因此 git 安装**无需构建授权**——pnpm 不会要求 `allowBuilds`。开发时请用 `pnpm build` 重新构建，并把更新后的 `lib/` 与源码改动一起提交。（不含 `lib/` 的纯源码版本才需要 `allowBuilds` 步骤；建议直接用上面的 main 分支流程。）
@@ -165,7 +165,7 @@ pnpm test:e2e     # 真实 API smoke；无 $TAVILY_API_KEY 时自跳过
 
 与 harness 仓库内包（继承 `tsconfig.base.json`、产出 `lib/types` + 打包的 `lib/index.js`）不同，本独立仓库用单次 `tsc` 产出 `lib/`，公开 API 不变。若要放入 `deepseek-harness/packages/web/web-search-tavily`，把 peer/dev 依赖改为 `workspace:^` 并按 harness 布局调整 tsconfig。
 
-client 半是按**真实**的已发布 client 包做类型检查的——`react`、`@types/react`、`@deepseek-ai/dsh-client-store`、`@deepseek-ai/dsh-client-ui-primitives` 是仅开发期的依赖，版本对齐 shell 实际发布的那一版。它们不会进入 bundle（`lib/client.js` 把它们保持为 external，运行时由 shell 的冻结模块表提供），但 `pnpm typecheck` 现在会在属性名、可选性或导出发生漂移时失败，而不是由手写声明悄悄接受。单元测试从锁定版本发布包提取并运行真实 `SettingsFormModel` 和密码/文本控件；仅快照存储、React 元素记录及无关 UI 使用替身。回归覆盖凭据写入、只读权限、旧字面密钥、provider 成对切换/恢复、revision 冲突及异步生命周期。这些测试不替代真实宿主浏览器和 Tavily API 端到端验收。
+client 半是按**真实**的已发布 client 包做类型检查的——`react`、`@types/react`、`@deepseek-ai/dsh-client-store`、`@deepseek-ai/dsh-client-ui-primitives` 是仅开发期的依赖，版本对齐 shell 实际发布的那一版。它们不会进入 bundle（`lib/client.js` 把它们保持为 external，运行时由 shell 的冻结模块表提供），但 `pnpm typecheck` 现在会在属性名、可选性或导出发生漂移时失败，而不是由手写声明悄悄接受。单元测试直接导入锁定版本发布包随发的源码，运行真实 `SettingsFormModel` 和密码/文本控件；仅快照存储、React 元素记录及无关 UI 使用替身。回归覆盖凭据写入、只读权限、旧字面密钥、provider 成对切换/恢复、revision 冲突及异步生命周期。这些测试不替代真实宿主浏览器和 Tavily API 端到端验收。
 
 ## 已知限制与暂缓事项
 

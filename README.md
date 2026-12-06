@@ -29,7 +29,7 @@ dsh plugin --profile <name> add /path/to/dsh-web-search-tavily
 
 # or a packed tarball (no build permission needed)
 pnpm pack
-dsh plugin --profile <name> add ./junjiangao-dsh-web-search-tavily-0.4.6.tgz
+dsh plugin --profile <name> add ./junjiangao-dsh-web-search-tavily-0.4.7.tgz
 ```
 
 Built `lib/` artifacts are committed to the repository, and the package declares no lifecycle scripts, so a git install needs **no build permission** — pnpm never asks for an `allowBuilds` entry. When you develop the plugin, rebuild with `pnpm build` and commit the updated `lib/` together with the source change. (A source-only revision without `lib/` would need the pnpm `allowBuilds` step; prefer the main-branch flow above.)
@@ -166,7 +166,7 @@ pnpm test:e2e     # real-API smoke; self-skips without $TAVILY_API_KEY
 
 Unlike harness in-repo packages (which extend `tsconfig.base.json` and build `lib/types` + bundled `lib/index.js`), this standalone package builds with a single `tsc` pass into `lib/`. The published API is unchanged. To vendor it into `deepseek-harness/packages/web/web-search-tavily`, switch the peer/dev dependencies to `workspace:^` and adjust the tsconfig to the harness layout.
 
-The client half is typechecked against the **real** published client packages — `react`, `@types/react`, `@deepseek-ai/dsh-client-store`, and `@deepseek-ai/dsh-client-ui-primitives` are dev-only dependencies pinned to the version the shell ships. Nothing about them reaches the bundle (`lib/client.js` keeps them external and the shell resolves them from its frozen module table), but `pnpm typecheck` now fails when a prop name, an optionality, or an export drifts instead of a hand-written declaration quietly accepting it. Unit tests extract and run the real SettingsFormModel and password/text controls from the pinned published package. Only snapshot storage, React element recording and unrelated UI use stubs. Regressions cover credential writes, permissions, legacy literals, paired provider switching/restoration, revision conflicts and asynchronous lifetimes. This does not replace browser integration or live Tavily API testing.
+The client half is typechecked against the **real** published client packages — `react`, `@types/react`, `@deepseek-ai/dsh-client-store`, and `@deepseek-ai/dsh-client-ui-primitives` are dev-only dependencies pinned to the version the shell ships. Nothing about them reaches the bundle (`lib/client.js` keeps them external and the shell resolves them from its frozen module table), but `pnpm typecheck` now fails when a prop name, an optionality, or an export drifts instead of a hand-written declaration quietly accepting it. Unit tests import the shipped sources of the pinned published package and run its real SettingsFormModel and password/text controls. Only snapshot storage, React element recording and unrelated UI use stubs. Regressions cover credential writes, permissions, legacy literals, paired provider switching/restoration, revision conflicts and asynchronous lifetimes. This does not replace browser integration or live Tavily API testing.
 
 ## Known Limitations and Deferred Work
 

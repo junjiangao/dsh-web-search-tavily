@@ -2,7 +2,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { TavilyCardController } from '../client-src/controller.ts'
 import type { CredentialsRemote, SettingsDescribeFace } from '../client-src/context.ts'
-import type { SettingsFormPathOp, SettingsFormScope } from '@deepseek-ai/dsh-client-ui-primitives'
+import type { SettingsFormPathOp, SettingsFormScope } from '@deepseek-ai/dsh-client-ui-primitives/client'
 
 function scopeOf(
   initial: Record<string, unknown> = {},

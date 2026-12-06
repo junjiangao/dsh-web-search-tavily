@@ -4,7 +4,7 @@ import {
   SettingsFormModel, settingsTextField,
   type SettingsFieldState, type SettingsFormActions, type SettingsFormLabels,
   type SettingsFormPathOp, type SettingsFormScope, type SettingsFormShell,
-} from '@deepseek-ai/dsh-client-ui-primitives'
+} from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { CredentialsRemote, RemoteService, SettingsDescribeFace } from './context.ts'
 import { specOf, TAVILY_FIELDS, type TavilyField } from './fields.ts'
 
