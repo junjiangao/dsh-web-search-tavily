@@ -50,7 +50,7 @@ export class TavilyCardController {
   private disposed = false
   private saving = false
   private failed = false
-  private previous: { searchProvider: string | undefined; fetchProvider: string | undefined } | undefined
+  private previous: { searchProvider: string | undefined } | undefined
 
   constructor(
     private readonly scope: SettingsFormScope<TavilySettings>,
@@ -66,7 +66,7 @@ export class TavilyCardController {
       { field: 'apiKey', write: value => this.writeKey(value) },
     ])
     this.selection = web === undefined ? undefined : new SettingsFormModel(web, [
-      settingsTextField('searchProvider'), settingsTextField('fetchProvider'),
+      settingsTextField('searchProvider'),
     ])
     this.store = createSnapshotStore(this.projection())
     for (const form of [this.form, this.selection]) {
@@ -146,25 +146,19 @@ export class TavilyCardController {
       const user = snapshot.user as TavilySettings | undefined
       this.previous = {
         searchProvider: explicitString(user?.searchProvider),
-        fetchProvider: explicitString(user?.fetchProvider),
       }
     }
     const settings = this.scope.getSnapshot().value
     // 旧版本也写 previous*，却没有标记；只恢复当前记录逻辑写入的前值，
     // 避免把旧版硬编码的 provider 当成用户原本的显式选择。
     const recorded = settings?.previousSelectionRecorded === true
-    const target = enabled ? { searchProvider: 'tavily', fetchProvider: 'http' } : {
-      searchProvider: this.previous !== undefined
+    const target = enabled ? 'tavily' : (
+      this.previous !== undefined
         ? this.previous.searchProvider
-        : recorded ? explicitString(settings?.previousSearchProvider) : undefined,
-      fetchProvider: this.previous !== undefined
-        ? this.previous.fetchProvider
-        : recorded ? explicitString(settings?.previousFetchProvider) : undefined,
-    }
-    for (const [key, value] of Object.entries(target)) {
-      if (value === undefined) this.selection.actions().resetField(key)
-      else this.selection.actions().edit(key, value)
-    }
+        : recorded ? explicitString(settings?.previousSearchProvider) : undefined
+    )
+    if (target === undefined) this.selection.actions().resetField('searchProvider')
+    else this.selection.actions().edit('searchProvider', target)
     this.publish()
   }
 
@@ -184,22 +178,18 @@ export class TavilyCardController {
         const snapshot = this.scope.getSnapshot()
         const user = snapshot.user as TavilySettings | undefined
         const ops: SettingsFormPathOp[] = []
-        const previousFields = [
-          ['searchProvider', 'previousSearchProvider'],
-          ['fetchProvider', 'previousFetchProvider'],
-        ] as const
-        for (const [field, path] of previousFields) {
-          const value = this.previous[field]
-          if (value === undefined) {
-            if (user?.[path] !== undefined) ops.push({ op: 'unset', path: [path] })
-          } else if (user?.[path] !== value) {
-            ops.push({ op: 'set', path: [path], value })
-          }
+        const value = this.previous.searchProvider
+        if (value === undefined) {
+          if (user?.previousSearchProvider !== undefined) ops.push({ op: 'unset', path: ['previousSearchProvider'] })
+        } else if (user?.previousSearchProvider !== value) {
+          ops.push({ op: 'set', path: ['previousSearchProvider'], value })
+        }
+        if (user?.previousFetchProvider !== undefined) {
+          ops.push({ op: 'unset', path: ['previousFetchProvider'] })
         }
         // 只有显式前值才需要标记；全 automatic 时 previous* 本身已足以表达
         // “无需恢复”，写入标记只会产生一次无意义的配置提交。
         const hasExplicitPrevious = this.previous.searchProvider !== undefined
-          || this.previous.fetchProvider !== undefined
         if (hasExplicitPrevious && user?.previousSelectionRecorded !== true) {
           ops.push({ op: 'set', path: ['previousSelectionRecorded'], value: true })
         }
@@ -285,7 +275,6 @@ export class TavilyCardController {
     const selection = this.selection?.shell()
     const literalKey = this.literalKey()
     const selected = this.selection?.field('searchProvider').text === 'tavily'
-      && this.selection.field('fetchProvider').text === 'http'
     return {
       ...form,
       writable: form.writable || selection?.writable === true,

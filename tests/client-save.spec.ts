@@ -174,7 +174,7 @@ describe('credential writes', () => {
 })
 
 describe('provider selection', () => {
-  it('switches both providers atomically and restores the previous pair after reopening the card', async () => {
+  it('switches searchProvider only while preserving fetchProvider and restores the previous searchProvider after reopening the card', async () => {
     const config = scopeOf()
     const before = { searchProvider: 'deepseek-search-api', fetchProvider: 'deepseek-fetch-api' }
     // The user layer carries the prior explicit pair; the composition layer is empty.
@@ -185,13 +185,16 @@ describe('provider selection', () => {
     await save(controller)
     expect(web.mutate.mock.calls[0]?.[0]).toEqual([
       { op: 'set', path: ['searchProvider'], value: 'tavily' },
-      { op: 'set', path: ['fetchProvider'], value: 'http' },
     ])
+    expect(web.scope.getSnapshot().value).toEqual({
+      searchProvider: 'tavily',
+      fetchProvider: 'deepseek-fetch-api',
+    })
     expect(config.scope.getSnapshot().value).toMatchObject({
       previousSearchProvider: before.searchProvider,
-      previousFetchProvider: before.fetchProvider,
       previousSelectionRecorded: true,
     })
+    expect(config.scope.getSnapshot().value).not.toHaveProperty('previousFetchProvider')
     expect(controller.inject().store.getSnapshot()).toMatchObject({ enabled: true, dirty: false, failed: false })
     controller.dispose()
     controller = new TavilyCardController(config.scope, web.scope)
@@ -204,7 +207,7 @@ describe('provider selection', () => {
 
   it('restores automatic search while keeping the composed fetch provider', async () => {
     const config = scopeOf()
-    // dsh 0.2.3 composes only `fetchProvider: http`; search has no default.
+    // Base composition sets `fetchProvider: http`; search has no default.
     const web = scopeOf({ fetchProvider: 'http' })
     let controller = new TavilyCardController(config.scope, web.scope)
     controller.inject().actions.select(true)

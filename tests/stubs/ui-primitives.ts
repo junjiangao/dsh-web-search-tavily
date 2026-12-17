@@ -1,7 +1,7 @@
 /**
  * 运行锁定版本发布包中的真实表单模型和输入控件。
  *
- * dsh 0.2.3-alpha.4 起 `@deepseek-ai/dsh-client-ui-primitives` 是 `immediately` 动态插件包：
+ * dsh 0.2.3+ / 0.3.0 起 `@deepseek-ai/dsh-client-ui-primitives` 是 `immediately` 动态插件包：
  * 包根 `lib/index.js` 只导出空的 `apply`，值与类型都落在 `/client`，且 client bundle 由
  * rolldown 打包、不再带 `//#region` 注释可切。因此这里不再切片发布产物，而是从包内随发的
  * `src/` 直接导入那两个模块；组件替身与类型重导出仍由本文件提供。

@@ -9,9 +9,9 @@ Highlights:
 - **Keyless mode** — with no API key anywhere (config, settings, credentials, environment), requests run in Tavily's keyless mode: no `Authorization`, `x-tavily-access-mode: keyless`, and the `dsh-web-search-tavily-keyless` client source.
 - **Only the parameters that improve retrieval** — the settings page renders 9 fields: credentials (`apiKey`, `apiKeyEnv`), search depth, include/exclude domains with the domain mode, publication dates, and result language with strict language filtering. Every other Tavily parameter (topic, time windows, result count, answer, raw content, country, auto parameters, exact match, safe search, …) keeps Tavily's own default, stays out of the form, and remains overridable through a profile patch.
 - **A grouped form with dependency checks** — three sections (credentials / retrieval / advanced), only the advanced one folded, and dependency-driven controls (strict language filtering, domain mode) that lock with an explanation while their companion value is empty.
-- **Native configuration form** — the plugin registers a configuration card on the Plugins page (`plugins.bundle.config`, on the bundle's own page, keyed by the bundle name the profile declares) that stages those curated fields through dsh 0.2.3's shared settings form; each field is `volatile()`, so an edit reaches the next search without a restart. The key resolves through `dsh-credentials`, a literal `apiKey`, or the environment.
+- **Native configuration form** — the plugin registers a configuration card on the Plugins page (`plugins.bundle.config`, on the bundle's own page, keyed by the bundle name the profile declares) that stages those curated fields through dsh 0.3's shared settings form; each field is `volatile()`, so an edit reaches the next search without a restart. The key resolves through `dsh-credentials`, a literal `apiKey`, or the environment.
 - **Standard bundle** — declares `dsh.bundle`, installable with `dsh plugin add`.
-- **dsh 0.2.3 (`>=0.2.3-alpha.2 <0.3.0`)** — the host half owns the Loader entry, its schema, and the search provider; the client half is one small bundle that registers the entry's configuration card. No `settingsScope` and no `settings.installSection` wiring. The plugin icon is the harness web-search glyph (`icon.svg`).
+- **dsh 0.3 (`>=0.3.0-rc.3 <0.4.0`)** — the host half owns the Loader entry, its schema, and the search provider; the client half is one small bundle that registers the entry's configuration card. No `settingsScope` and no `settings.installSection` wiring. The plugin icon is the harness web-search glyph (`icon.svg`).
 
 ## Install
 
@@ -29,21 +29,21 @@ dsh plugin --profile <name> add /path/to/dsh-web-search-tavily
 
 # or a packed tarball (no build permission needed)
 pnpm pack
-dsh plugin --profile <name> add ./junjiangao-dsh-web-search-tavily-0.4.7.tgz
+dsh plugin --profile <name> add ./junjiangao-dsh-web-search-tavily-0.5.0.tgz
 ```
 
 Built `lib/` artifacts are committed to the repository, and the package declares no lifecycle scripts, so a git install needs **no build permission** — pnpm never asks for an `allowBuilds` entry. When you develop the plugin, rebuild with `pnpm build` and commit the updated `lib/` together with the source change. (A source-only revision without `lib/` would need the pnpm `allowBuilds` step; prefer the main-branch flow above.)
 
 ## Activate tavily as the search provider
 
-Enable **Use Tavily search** on the Tavily card and save to select `web.searchProvider: tavily` and `web.fetchProvider: http` together. Disable and save to restore the previous pair; when there was no explicit previous selection, both overrides are cleared so the seam's automatic selection applies again. Profiles saved before the record marker existed have no trusted previous pair; their first disable returns to Automatic, and the next enable records a fresh pair. Changes from the official settings page are reflected in this card. Both plugins can stay installed; each search uses the selected provider.
+Enable **Use Tavily search** on the Tavily card and save to select `web.searchProvider: tavily` without altering `web.fetchProvider`. Disable and save to restore the previous `searchProvider`; when there was no explicit previous selection, the override is cleared so the seam's automatic selection applies again. Profiles saved before the record marker existed have no trusted previous selection; their first disable returns to Automatic, and the next enable records a fresh selection. You can also select Tavily directly in the official **Web search and fetch** settings page, and changes from either page are reflected in the other. Both plugins can stay installed; each search uses the selected provider.
 
 The switch requires a writable `web` settings namespace. Older Hosts can use the manual configuration below. Before disabling the plugin row or uninstalling Tavily, turn off this switch and save so `web` does not keep pointing at a removed provider.
 
 Registering the provider is not the same as selecting it. The `web` seam picks a provider by id:
 
 - `searchProvider` on the `web` plugin row, or
-- `DSH_WEB_SEARCH_PROVIDER` (read only while the `web` row carries no `searchProvider`; on 0.2.3 `dsh-base` sets none, so the variable applies until a profile pins a provider).
+- `DSH_WEB_SEARCH_PROVIDER` (read only while the `web` row carries no `searchProvider`; on 0.3.0 `dsh-base` sets none, so the variable applies until a profile pins a provider).
 
 With several search providers installed, pin tavily in the **profile's** `cordis.patch.yml` (a later layer than every bundle):
 
