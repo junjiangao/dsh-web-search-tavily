@@ -1,0 +1,43 @@
+name: Notify market
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  notify:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event.workflow_run.event == 'push' &&
+        github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.head_repository.full_name == github.repository))
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      # 不检出或执行触发方代码。手动触发可在密钥轮换后验证通知。
+      - name: 检查通过 CI 的版本是否已经收录
+        id: version
+        if: github.event_name == 'workflow_run'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMIT: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -eo pipefail
+          version=$(gh api "repos/$GITHUB_REPOSITORY/contents/package.json?ref=$COMMIT" --jq '.content' | base64 -d | jq -er .version)
+          published=$(gh api repos/junjiangao/dsh-plugin-market/contents/index.json --jq '.content' | base64 -d | jq -er --arg name "@$GITHUB_REPOSITORY" '.plugins[] | select(.name == $name) | .versions[0].version')
+          if [[ "$version" == "$published" ]]; then
+            echo "版本 $version 已收录，跳过通知"
+          else
+            echo 'notify=true' >> "$GITHUB_OUTPUT"
+          fi
+      - name: 请求市场核验并发布
+        if: github.event_name == 'workflow_dispatch' || steps.version.outputs.notify == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.MARKET_SYNC_TOKEN }}
+        run: gh api --method POST repos/junjiangao/dsh-plugin-market/actions/workflows/sync.yml/dispatches -f ref=main
