@@ -11,28 +11,29 @@ Highlights:
 - **A grouped form with dependency checks** — three sections (credentials / retrieval / advanced), only the advanced one folded, and dependency-driven controls (strict language filtering, domain mode) that lock with an explanation while their companion value is empty.
 - **Native configuration form** — the plugin registers a configuration card on the Plugins page (`plugins.bundle.config`, on the bundle's own page, keyed by the bundle name the profile declares) that stages those curated fields through dsh 0.3's shared settings form; each field is `volatile()`, so an edit reaches the next search without a restart. The key resolves through `dsh-credentials`, a literal `apiKey`, or the environment.
 - **Standard bundle** — declares `dsh.bundle`, installable with `dsh plugin add`.
-- **dsh 0.3 (`>=0.3.0-rc.3 <0.4.0`)** — the host half owns the Loader entry, its schema, and the search provider; the client half is one small bundle that registers the entry's configuration card. No `settingsScope` and no `settings.installSection` wiring. The plugin icon is the harness web-search glyph (`icon.svg`).
+- **DSH 0.3 (from `0.3.0-rc.3`) and 0.4 (from `0.4.0-alpha.1`)** — the host half owns the Loader entry, its schema, and the search provider; the client half is one small bundle that registers the entry's configuration card. No `settingsScope` and no `settings.installSection` wiring. The plugin icon is the harness web-search glyph (`icon.svg`).
 
-## Install
+## Installation and updates
 
-This package is distributed as a GitHub repository (not published to npm). Install it into a profile with `dsh plugin`, which forwards to pnpm:
+In DSH **Plugins → Discover**, add the following market source, then find and install `@junjiangao/dsh-web-search-tavily`.
+
+```text
+git+https://github.com/junjiangao/dsh-plugin-market.git
+```
+
+The market pins each release to a full Git commit. Refresh the market and select **Update** when a newer version appears. For a branch, local directory or tarball install, back up your configuration, remove the old install and reinstall from the market.
+
+### Local development
 
 ```sh
-# GitHub spec — main branch
-dsh plugin --profile <name> add github:junjiangao/dsh-web-search-tavily
-
-# pin a commit when you need reproducibility (a later push cannot change it)
-# dsh plugin --profile <name> add github:junjiangao/dsh-web-search-tavily#<sha>
-
-# or a local checkout
 dsh plugin --profile <name> add /path/to/dsh-web-search-tavily
 
 # or a packed tarball (no build permission needed)
 pnpm pack
-dsh plugin --profile <name> add ./junjiangao-dsh-web-search-tavily-0.5.0.tgz
+dsh plugin --profile <name> add ./junjiangao-dsh-web-search-tavily-0.5.1.tgz
 ```
 
-Built `lib/` artifacts are committed to the repository, and the package declares no lifecycle scripts, so a git install needs **no build permission** — pnpm never asks for an `allowBuilds` entry. When you develop the plugin, rebuild with `pnpm build` and commit the updated `lib/` together with the source change. (A source-only revision without `lib/` would need the pnpm `allowBuilds` step; prefer the main-branch flow above.)
+Built `lib/` artifacts are committed to the repository, and the package declares no lifecycle scripts, so a git install needs **no build permission** — pnpm never asks for an `allowBuilds` entry. When you develop the plugin, rebuild with `pnpm build` and commit the updated `lib/` together with the source change. (A source-only revision without `lib/` would need the pnpm `allowBuilds` step.)
 
 ## Activate tavily as the search provider
 

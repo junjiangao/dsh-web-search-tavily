@@ -11,28 +11,29 @@
 - **按依赖约束分组的表单**——三段（凭据／检索／高级），只有「高级」默认折叠；依赖伴随值的控件（严格语言过滤、域名限定方式）在伴随值为空时锁定并说明原因。
 - **原生配置表单**——插件在插件页注册配置卡片（`plugins.bundle.config`，位于 bundle 自己的页面，键为 profile 声明的 bundle 名），用 dsh 0.3 的共享设置表单承载上述精选字段；所有字段 `volatile()`，修改后下一次搜索即生效，无需重启。密钥走 `dsh-credentials`、字面量 `apiKey` 或环境变量。
 - **标准 bundle**——声明 `dsh.bundle`，支持 `dsh plugin add` 安装。
-- **要求 dsh 0.3（`>=0.3.0-rc.3 <0.4.0`）**——host 半持有 Loader 条目、其 schema 与搜索提供方；client 半是一个很小的 bundle，只负责注册条目的配置卡片。无 `settingsScope`、无 `settings.installSection` 接线。插件图标采用 harness 的 web-search 图形（`icon.svg`）。
+- **支持 DSH 0.3（从 `0.3.0-rc.3` 起）和 0.4（从 `0.4.0-alpha.1` 起）**——host 半持有 Loader 条目、其 schema 与搜索提供方；client 半是一个很小的 bundle，只负责注册条目的配置卡片。无 `settingsScope`、无 `settings.installSection` 接线。插件图标采用 harness 的 web-search 图形（`icon.svg`）。
 
-## 安装
+## 安装与更新
 
-本包以 GitHub 仓库形式分发（暂不发布 npm）。用 `dsh plugin` 安装到 profile（内部转发 pnpm）：
+在 DSH 的「插件 → 发现」中添加以下市场源，搜索 `@junjiangao/dsh-web-search-tavily` 并安装。
+
+```text
+git+https://github.com/junjiangao/dsh-plugin-market.git
+```
+
+市场安装会固定到完整 Git 提交。发布新版本后，刷新该市场并选择「更新」。如果当前安装来自分支、本地目录或压缩包，请先备份插件配置，再移除旧安装并从市场重新安装。
+
+### 本地开发安装
 
 ```sh
-# GitHub spec——main 分支
-dsh plugin --profile <name> add github:junjiangao/dsh-web-search-tavily
-
-# 需要可复现性时可 pin commit（后续推送不会改变安装内容）
-# dsh plugin --profile <name> add github:junjiangao/dsh-web-search-tavily#<sha>
-
-# 或本地目录
 dsh plugin --profile <name> add /path/to/dsh-web-search-tavily
 
 # 或打包 tarball（无需构建授权）
 pnpm pack
-dsh plugin --profile <name> add ./junjiangao-dsh-web-search-tavily-0.5.0.tgz
+dsh plugin --profile <name> add ./junjiangao-dsh-web-search-tavily-0.5.1.tgz
 ```
 
-构建产物 `lib/` 已提交进仓库，且包内不声明任何生命周期脚本，因此 git 安装**无需构建授权**——pnpm 不会要求 `allowBuilds`。开发时请用 `pnpm build` 重新构建，并把更新后的 `lib/` 与源码改动一起提交。（不含 `lib/` 的纯源码版本才需要 `allowBuilds` 步骤；建议直接用上面的 main 分支流程。）
+构建产物 `lib/` 已提交进仓库，且包内不声明任何生命周期脚本，因此 git 安装**无需构建授权**——pnpm 不会要求 `allowBuilds`。开发时请用 `pnpm build` 重新构建，并把更新后的 `lib/` 与源码改动一起提交。（不含 `lib/` 的纯源码版本才需要 `allowBuilds` 步骤。）
 
 ## 指定 tavily 为 search provider
 
